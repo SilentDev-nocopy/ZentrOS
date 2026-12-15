@@ -26,6 +26,7 @@
     "setup.defaults": { "icon": "", "label": "Default Apps", "action": "zent edit apps.conf" },
 
     "zentos": { "icon": "", "label": "ZentrOS" },
+    "zentos.about": { "icon": "", "label": "About", "action": "foot -e bash -lc 'zent about; echo; read -n 1 -s -r -p \"Press any key to close\"'" },
     "zentos.apply": { "icon": "󰄬", "label": "Apply Config", "action": "foot -e zent apply" },
     "zentos.reload": { "icon": "󰑓", "label": "Reload", "action": "zent reload" },
     "zentos.update": { "icon": "", "label": "Update", "action": "foot -e zent update" },

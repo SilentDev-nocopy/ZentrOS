@@ -46,6 +46,11 @@ packages = [
   "nm-connection-editor"
 ]
 
+[groups.menu]
+packages = [
+  "quickshell"
+]
+
 [groups.login]
 packages = [
   "greetd"

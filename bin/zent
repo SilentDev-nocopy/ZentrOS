@@ -41,6 +41,7 @@ Usage:
 Commands:
   help                         Show this help
   version                      Show version/status
+  about                        Show system/about info (fastfetch/neofetch)
   menu                         Open ZentrOS menu (menu_command from zentos.conf)
   install                      Install packages/config/services (fresh Arch)
   apply [--dry-run]            Apply/link config from ~/.config/zentos
@@ -81,6 +82,29 @@ cmd_version() {
   else
     echo "config: not deployed (run: zent install or zent apply)"
   fi
+}
+
+cmd_about() {
+  # Prefer fastfetch, then neofetch, then a simple fallback.
+  if command -v fastfetch >/dev/null 2>&1; then
+    fastfetch
+    return 0
+  fi
+  if command -v neofetch >/dev/null 2>&1; then
+    neofetch
+    return 0
+  fi
+
+  echo "ZentrOS"
+  echo "------"
+  cmd_version
+  echo
+  echo "OS: $(. /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-Linux}" || uname -s)"
+  echo "Kernel: $(uname -srmo 2>/dev/null || uname -sr)"
+  echo "Host: $(hostnamectl hostname 2>/dev/null || hostname)"
+  echo "Uptime: $(uptime -p 2>/dev/null || uptime)"
+  echo "Shell: ${SHELL:-unknown}"
+  echo "WM: ${XDG_CURRENT_DESKTOP:-Hyprland}"
 }
 
 cmd_status() {
@@ -200,6 +224,7 @@ main() {
   case "$cmd" in
     help|-h|--help) cmd_help ;;
     version|--version|-v) cmd_version ;;
+    about) cmd_about ;;
     status) cmd_status ;;
     menu) cmd_menu "$@" ;;
     install) cmd_install "$@" ;;

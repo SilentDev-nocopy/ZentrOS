@@ -40,6 +40,14 @@ User-editable source of truth: `~/.config/zentos/`
 
 Key commands: `install`, `apply`, `menu`, `edit/config`, `theme`, `keybinds`, `screenshot`, `update`, `packages`, `service`.
 
+## Menu (Quickshell, no build)
+
+`zentos-menu` is a small Quickshell-based menu (QML/JS, no compile step).
+- Config: `~/.config/zentos/menu.jsonc` (Chider-style dotted IDs)
+- Launcher: `bin/zentos-menu` (wrapper around `quickshell -p config/zentos-menu`)
+- `zent menu` runs `menu_command` from `zentos.conf` (default: `zentos-menu --config ...`)
+
 ## Status
 Step 1: repo skeleton + default native config templates + package lists.
 Step 2: `zent` CLI MVP (apply/install/update/doctor/theme/menu/screenshot/packages/service scaffolding).
+Step 3: Quickshell-based `zentos-menu` (centered fade overlay, Chider-style Nord look) — no build.
