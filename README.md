@@ -29,5 +29,17 @@ User-editable source of truth: `~/.config/zentos/`
 
 `zent apply` links/generates the needed app configs from `~/.config/zentos/`.
 
+## CLI (MVP)
+
+```bash
+./bin/zent help
+./bin/zent apply --bootstrap      # deploy ~/.config/zentos + link native configs
+./bin/zent doctor
+./bin/zent reload
+```
+
+Key commands: `install`, `apply`, `menu`, `edit/config`, `theme`, `keybinds`, `screenshot`, `update`, `packages`, `service`.
+
 ## Status
 Step 1: repo skeleton + default native config templates + package lists.
+Step 2: `zent` CLI MVP (apply/install/update/doctor/theme/menu/screenshot/packages/service scaffolding).

@@ -1,0 +1,225 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ZENT_BIN_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ZENT_ROOT="$(cd -- "$ZENT_BIN_DIR/.." && pwd)"
+export ZENT_ROOT
+export ZENT_LIB="$ZENT_ROOT/lib/zent"
+export ZENT_DEFAULT_CONFIG="$ZENT_ROOT/config"
+export ZENT_USER_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/zentos"
+export ZENT_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/zentos"
+export ZENT_LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/zentos/logs"
+
+# shellcheck source=/dev/null
+source "$ZENT_LIB/common.sh"
+# shellcheck source=/dev/null
+source "$ZENT_LIB/apply.sh"
+# shellcheck source=/dev/null
+source "$ZENT_LIB/menu.sh"
+# shellcheck source=/dev/null
+source "$ZENT_LIB/screenshot.sh"
+# shellcheck source=/dev/null
+source "$ZENT_LIB/theme.sh"
+# shellcheck source=/dev/null
+source "$ZENT_LIB/packages.sh"
+# shellcheck source=/dev/null
+source "$ZENT_LIB/service.sh"
+# shellcheck source=/dev/null
+source "$ZENT_LIB/doctor.sh"
+# shellcheck source=/dev/null
+source "$ZENT_LIB/install.sh"
+# shellcheck source=/dev/null
+source "$ZENT_LIB/update.sh"
+
+cmd_help() {
+  cat <<'EOF'
+ZentrOS - zent
+
+Usage:
+  zent <command> [args]
+
+Commands:
+  help                         Show this help
+  version                      Show version/status
+  menu                         Open ZentrOS menu (menu_command from zentos.conf)
+  install                      Install packages/config/services (fresh Arch)
+  apply [--dry-run]            Apply/link config from ~/.config/zentos
+  edit [path]                  Open config in editor (default: ~/.config/zentos)
+  config [name]                Open a named config (monitors|input|binds|waybar|apps|menu)
+  reload                       Reload Hyprland/Waybar components
+  lock                         Lock screen (hyprlock)
+  screenshot <region|full>     Take screenshot (save + clipboard)
+  wallpaper set <file>         Set wallpaper
+  theme <list|current|set>     Manage themes
+  keybinds [list]              Edit or list keybindings
+  doctor [--fix]               Check common issues
+  update [-y]                  Update repo/system and apply
+  packages <list|install|add|remove>  Manage package lists
+  service <list|enable|disable>       Manage services
+  status                       Quick status summary
+  migrate                      Run migrations (placeholder)
+  iso build                    ISO build (placeholder)
+
+Notes:
+  - No Apple/Mac support.
+  - No notification daemon.
+EOF
+}
+
+cmd_version() {
+  local git_rev="unknown"
+  if git -C "$ZENT_ROOT" rev-parse --short HEAD >/dev/null 2>&1; then
+    git_rev="$(git -C "$ZENT_ROOT" rev-parse --short HEAD)"
+  fi
+  echo "ZentrOS (zent)"
+  echo "root: $ZENT_ROOT"
+  echo "user config: $ZENT_USER_CONFIG"
+  echo "git: $git_rev"
+  if [[ -f "$ZENT_USER_CONFIG/zentos.conf" ]]; then
+    echo "theme: $(zent_conf_get theme "$(zent_default_theme)")"
+    echo "profile: $(zent_conf_get profile auto)"
+  else
+    echo "config: not deployed (run: zent install or zent apply)"
+  fi
+}
+
+cmd_status() {
+  cmd_version
+  echo
+  echo "Components:"
+  for c in Hyprland waybar foot fuzzel hyprlock hypridle hyprpaper brave librewolf code paru; do
+    if command -v "${c,,}" >/dev/null 2>&1 || command -v "$c" >/dev/null 2>&1; then
+      printf "  [ok] %s\n" "$c"
+    else
+      printf "  [--] %s\n" "$c"
+    fi
+  done
+}
+
+cmd_config() {
+  local name="${1:-}"
+  case "$name" in
+    "" ) cmd_edit ;;
+    monitors) cmd_edit "wayland/monitors.conf" ;;
+    input) cmd_edit "wayland/input.conf" ;;
+    binds|bind|keybinds) cmd_edit "wayland/bind.conf" ;;
+    waybar) cmd_edit "waybar/config.jsonc" ;;
+    apps) cmd_edit "apps.conf" ;;
+    menu) cmd_edit "menu.jsonc" ;;
+    hypr|hyprland) cmd_edit "wayland/hyprland.conf" ;;
+    *) die "Unknown config name: $name" ;;
+  esac
+}
+
+cmd_edit() {
+  local target="${1:-}"
+  local path="$ZENT_USER_CONFIG"
+  if [[ -n "$target" ]]; then
+    # allow absolute or relative to user config
+    if [[ "$target" = /* ]]; then
+      path="$target"
+    else
+      path="$ZENT_USER_CONFIG/$target"
+    fi
+  fi
+  ensure_user_config_exists
+  local editor
+  editor="$(zent_conf_get_editor)"
+  if command -v "$editor" >/dev/null 2>&1; then
+    "$editor" "$path"
+  elif command -v "${VISUAL:-}" >/dev/null 2>&1; then
+    "${VISUAL}" "$path"
+  elif command -v "${EDITOR:-}" >/dev/null 2>&1; then
+    "${EDITOR}" "$path"
+  else
+    die "No editor found (tried: $editor). Set editor in apps.conf."
+  fi
+}
+
+cmd_keybinds() {
+  local sub="${1:-edit}"
+  case "$sub" in
+    list)
+      ensure_user_config_exists
+      local f="$ZENT_USER_CONFIG/wayland/bind.conf"
+      [[ -f "$f" ]] || die "Missing: $f"
+      echo "ZentrOS keybinds ($f):"
+      echo
+      grep -E '^\s*bind' "$f" | sed 's/^\s*bind\s*=\s*//'
+      ;;
+    edit|"")
+      cmd_edit "wayland/bind.conf"
+      ;;
+    *)
+      die "Usage: zent keybinds [list|edit]"
+      ;;
+  esac
+}
+
+cmd_reload() {
+  log "Reloading components..."
+  if command -v hyprctl >/dev/null 2>&1; then
+    hyprctl reload >/dev/null 2>&1 && ok "Hyprland reloaded" || warn "Hyprland reload failed"
+  fi
+  if pgrep -x waybar >/dev/null 2>&1; then
+    pkill -x waybar >/dev/null 2>&1 || true
+  fi
+  if command -v waybar >/dev/null 2>&1; then
+    nohup waybar >/dev/null 2>&1 &
+    ok "Waybar restarted"
+  fi
+  if command -v hyprpaper >/dev/null 2>&1; then
+    pkill -x hyprpaper >/dev/null 2>&1 || true
+    nohup hyprpaper >/dev/null 2>&1 &
+    ok "hyprpaper restarted"
+  fi
+}
+
+cmd_lock() {
+  if command -v hyprlock >/dev/null 2>&1; then
+    exec hyprlock
+  fi
+  die "hyprlock not found"
+}
+
+cmd_migrate() {
+  log "Migrations: none (placeholder)."
+}
+
+cmd_iso() {
+  local sub="${1:-}"
+  case "$sub" in
+    build) log "ISO build is not implemented yet (see iso/profile/README.md)." ;;
+    *) die "Usage: zent iso build" ;;
+  esac
+}
+
+main() {
+  local cmd="${1:-help}"
+  shift || true
+  case "$cmd" in
+    help|-h|--help) cmd_help ;;
+    version|--version|-v) cmd_version ;;
+    status) cmd_status ;;
+    menu) cmd_menu "$@" ;;
+    install) cmd_install "$@" ;;
+    apply) cmd_apply "$@" ;;
+    edit) cmd_edit "$@" ;;
+    config) cmd_config "$@" ;;
+    reload) cmd_reload "$@" ;;
+    lock) cmd_lock "$@" ;;
+    screenshot) cmd_screenshot "$@" ;;
+    wallpaper) cmd_wallpaper "$@" ;;
+    theme) cmd_theme "$@" ;;
+    keybinds) cmd_keybinds "$@" ;;
+    doctor) cmd_doctor "$@" ;;
+    update) cmd_update "$@" ;;
+    packages) cmd_packages "$@" ;;
+    service) cmd_service "$@" ;;
+    migrate) cmd_migrate "$@" ;;
+    iso) cmd_iso "$@" ;;
+    *) die "Unknown command: $cmd (run: zent help)" ;;
+  esac
+}
+
+main "$@"
