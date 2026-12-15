@@ -1,0 +1,176 @@
+ZentrOS – projektjegyzetek
+==========================
+
+Cél
+---
+- Saját, véleményezett (opinionated) Arch Linux-beállítás (Omarchy-szerű).
+- A döntések a sajátjaim: nem külső irány határozza meg, hogyan nézzen ki és működjön.
+- Nem külön disztribúció, hanem Arch Linux + Hyprland alapú rendszerbeállítás (telepítő + beállítások + téma + szkriptek).
+- Végső cél: kész, bootolható .iso fájl.
+
+Alapdöntések
+------------
+- Név: ZentrOS
+- Rendszeralap: Arch Linux
+- Ablakkezelő: Hyprland
+- Fájlkezelő: Nautilus
+- Böngészők: Brave és LibreWolf
+- Alapértelmezett böngésző: Brave (a LibreWolf is felkerül)
+- Terminál: foot
+- Ikonok: Yaru
+- Szerkesztő: VS Code (visual-studio-code-bin)
+- Betűtípus: JetBrainsMono Nerd Font
+- Shell: bash
+- AUR-segéd: paru
+
+Felület és viselkedés
+---------------------
+- Kell: felső sáv, záróképernyő, háttérkép, menü.
+- Lesz saját menü, gyakorlatilag ugyanaz, mint az Omarchy menü, de alapvetően a chider menüt használja (jelenlegi plugin).
+- NINCS felugró értesítés (zavaró) -> nincs mako/dunst/értesítési démon.
+- Célplatform: laptop és asztali gép (mindenhol működjön).
+
+Támogatás / kompatibilitás
+--------------------------
+- Semmilyen Apple-terméket nem támogatunk (nincs Mac/Apple hardvertámogatás).
+- Nem kerülnek be Apple-specifikus javítások/ellenőrzések (pl. régi Mac ellenőrzés, Apple grafikai javítás) sem a telepítőbe, sem a frissítésbe.
+
+Bejelentkezés
+-------------
+- Egyelőre így jó: greetd-alapú automatikus bejelentkezés + Hyprland automatikus indítás (Omarchy-szerű irány).
+- A jelenlegi gépen is greetd van használatban (autologin).
+- A záróképernyő ettől függetlenül megvan.
+
+Komponensek (megbeszélt)
+------------------------
+- Felső sáv: waybar
+- Indító: fuzzel
+- Záróképernyő: hyprlock
+- Tétlenségkezelő: hypridle
+- Háttérkép: hyprpaper
+- Képernyőkép: grim + slurp
+- Vágólap: wl-clipboard
+- Hang: pipewire
+- Hálózat: NetworkManager
+- Bluetooth: bluez
+- Portál: xdg-desktop-portal-hyprland
+- Jogosultságkezelő: hyprpolkitagent
+- Csomagkezelési segéd (AUR): paru
+
+Alapértelmezett beállítások
+---------------------------
+- Alap téma: Nord (a jelenlegi háttér, téma, ikonok stb. alapján).
+- Alap háttérkép: a jelenlegi TUX háttérkép.
+- Alap billentyűparancsok: a jelenlegi billentyűparancsok.
+- Képernyőkép készítésekor: mentés fájlba és másolás a vágólapra is.
+
+Működési elv / konfiguráció
+---------------------------
+- Saját parancs: "zent" (Omarchy-szerű), a "zent" után választható opciókkal.
+- A beállítások NEM egyetlen fájlban lesznek, hanem egy közös mappában, több külön fájlra/mappára bontva.
+- A beállítási formátum: .conf.
+- Tervezett struktúra (példa):
+  - ~/.config/zentos/
+    - keybindings.conf      (billentyűparancsok)
+    - wayland/              (Wayland/Hyprland beállítások; az eltérő monitorbeállításokat is itt kell kezelni)
+    - themes/               (témák mappája)
+    - waybar/               (felső sáv beállításai)
+    - apps.conf             (alapértelmezett alkalmazások)
+    - ...                   (további külön beállítások)
+- A "zent apply" ezeket a beállításokat alkalmazza / generálja ki a szükséges alkalmazáskonfigokat.
+
+zent parancs (eddig megbeszélt, változhat)
+------------------------------------------
+Alap parancsok:
+- zent                         -> súgó / elérhető parancsok megjelenítése
+- zent menu                    -> ZentrOS menü megnyitása (Omarchy-szerű menü, chider alapú)
+- zent help                    -> részletes súgó
+- zent version                 -> ZentrOS verzió / állapot kiírása
+- zent install                 -> teljes kezdeti telepítés friss Arch rendszeren (csomagok + beállítások + szolgáltatások)
+- zent apply                   -> beállítások alkalmazása (alkalmazáskonfigok legenerálása)
+- zent edit                    -> beállítások megnyitása/szerkesztése VS Code-ban
+- zent update                  -> ZentrOS-tároló + rendszer frissítése, majd apply/migráció (ha kell)
+- zent doctor                  -> hiányzó csomagok/szolgáltatások/beállítások ellenőrzése
+
+Téma:
+- zent theme list              -> elérhető témák listázása
+- zent theme current           -> aktuális téma kiírása
+- zent theme set <név>         -> téma váltása (beállítás módosítása + apply)
+
+Billentyűparancsok:
+- zent keybinds                -> billentyűparancsok szerkesztése/megnyitása
+- zent keybinds list           -> billentyűparancsok listázása
+
+Beállítások / rendszer:
+- zent config                  -> beállítások megnyitása (ua. mint az edit)
+- zent reload                  -> érintett komponensek újratöltése (pl. Hyprland/Waybar)
+- zent lock                    -> képernyő azonnali zárolása
+- zent wallpaper set <fájl>    -> háttérkép beállítása
+
+Csomagok (tervezett):
+- zent packages list           -> telepítendő/kezelt csomagok listázása
+- zent packages install        -> csomaglisták alapján telepítés
+- zent packages add <csomag>   -> csomag hozzáadása a listához
+- zent packages remove <csomag> -> csomag eltávolítása a listából
+
+Szolgáltatások (tervezett):
+- zent service list            -> kezelt szolgáltatások listázása
+- zent service enable <név>    -> szolgáltatás engedélyezése
+- zent service disable <név>   -> szolgáltatás letiltása
+
+Karbantartás / egyéb (tervezett):
+- zent status                  -> gyors állapotösszegzés
+- zent migrate                 -> migrációk futtatása kézzel
+- zent iso build               -> ISO build (későbbi fázis)
+
+Lehetséges kapcsolók (tervezett):
+- zent update -y               -> megerősítés kihagyása
+- zent apply --dry-run         -> csak megmutatja, mi változna
+- zent doctor --fix            -> javítható hibák automatikus javítása (később)
+
+Csomaglisták és társai (tervezett)
+----------------------------------
+- packages/pacman.toml         -> hivatalos tárolós csomagok (pacman)
+- packages/aur.toml            -> AUR csomagok
+- Lehetséges későbbi társak:
+  - packages/optional.toml     -> opcionális csomagok
+  - packages/laptop.toml       -> laptop-specifikus csomagok
+  - packages/desktop.toml      -> asztali gép-specifikus csomagok
+  - packages/fonts.toml        -> betűtípusok
+  - packages/apps.toml         -> alkalmazások külön listában
+
+Megjegyzés: laptop és asztali gép támogatott, de Apple/Mac-specifikus csomagok/javítások nem.
+
+zent update (tervezett viselkedés, Omarchy-mintára, Apple nélkül)
+-----------------------------------------------------------------
+- Hasonló, biztonságos folyamat, mint az omarchy update.
+- Naplózás (pl. /tmp/zentos-update.log).
+- Zárolás (ne fusson párhuzamosan több frissítés).
+- Sudo jogosultság + életben tartás (egyszer kérjen jogosultságot, hosszú futásnál ne kérje újra).
+- Megerősítés / -y kapcsoló.
+- Szabad hely ellenőrzése.
+- Csomaggyorsítótár takarítása (pillanatkép előtt).
+- Pillanatkép (opcionális, ha van Snapper/Btrfs).
+- Ébrentartás frissítés közben.
+- Kulcstartó (keyring) frissítése.
+- Rendszercsomagok frissítése (pacman + AUR) - fő lépés.
+- A frissítés után lefusson a "zent apply" (és szükség esetén migrációk).
+- Ha fontos dolog változott (pl. kernel frissítés vagy hasonló), ajánljon fel újraindítást.
+- Érintett komponensek újraindítása, ha kell.
+- Takarítás/lezárás hiba vagy megszakítás esetén is.
+- KIHAGYVA: minden Apple/Mac-specifikus lépés (régi Mac ellenőrzés, Apple grafikai javítás).
+
+ISO / kiadás (tervezett)
+------------------------
+- Legelső verzió: csak a ZentrOS-tároló (repo) lesz rajta az image-en.
+- A telepítés alapvetően kézzel indítható lesz.
+- Lehetséges irány: az alap Arch telepítés után egyből megnyíljon egy terminál, ami megkérdezi, hogy telepíted-e a ZentrOS-t.
+- A guided installer csak egy későbbi verzióban lesz.
+- ISO build: archiso profillal, későbbi fázis.
+
+Nyitott / tisztázandó
+---------------------
+- Pontos ISO/telepítő stratégia részletei (archiso profil, telepítő folyamat).
+- Fájlrendszer/bootloader döntés az ISO-hoz (pl. systemd-boot, ext4/btrfs) - később.
+- A config mappa pontos fájlnevei/felépítése véglegesítése.
+- A menü pontos tartalma és működése (chider alapú, Omarchy-szerű).
