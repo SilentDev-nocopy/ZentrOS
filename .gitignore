@@ -1,0 +1,15 @@
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Local runtime artifacts
+*.log
+/tmp/
+
+# Do not commit secrets
+.env
+.env.*

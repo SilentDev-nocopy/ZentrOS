@@ -1,0 +1,45 @@
+{
+  // ZentrOS menu definition (Chider-style dotted IDs, ZentrOS actions).
+  // This file is read by the standalone zentos-menu binary.
+  // Users can replace the menu binary via menu_command in zentos.conf.
+
+  "title": "ZentrOS",
+  "items": {
+    "apps": { "icon": "󰀻", "label": "Apps", "action": "fuzzel" },
+
+    "capture": { "icon": "", "label": "Capture" },
+    "capture.region": { "icon": "󰩭", "label": "Screenshot (Region)", "action": "zent screenshot region" },
+    "capture.full": { "icon": "󰹑", "label": "Screenshot (Full)", "action": "zent screenshot full" },
+
+    "appearance": { "icon": "󰏘", "label": "Appearance" },
+    "appearance.theme": { "icon": "󰸌", "label": "Theme", "action": "zent theme list" },
+    "appearance.wallpaper": { "icon": "", "label": "Wallpaper", "action": "zent wallpaper pick" },
+    "appearance.waybar": { "icon": "󰍜", "label": "Waybar Config", "action": "zent edit waybar/config.jsonc" },
+
+    "setup": { "icon": "", "label": "Setup" },
+    "setup.network": { "icon": "󰛳", "label": "Network", "action": "nm-connection-editor" },
+    "setup.bluetooth": { "icon": "󰂯", "label": "Bluetooth", "action": "blueman-manager" },
+    "setup.audio": { "icon": "󰕾", "label": "Audio", "action": "pavucontrol" },
+    "setup.monitors": { "icon": "󰍹", "label": "Monitors", "action": "zent config monitors" },
+    "setup.input": { "icon": "", "label": "Input", "action": "zent config input" },
+    "setup.keybinds": { "icon": "󰌌", "label": "Keybindings", "action": "zent keybinds" },
+    "setup.defaults": { "icon": "", "label": "Default Apps", "action": "zent edit apps.conf" },
+
+    "zentos": { "icon": "", "label": "ZentrOS" },
+    "zentos.apply": { "icon": "󰄬", "label": "Apply Config", "action": "foot -e zent apply" },
+    "zentos.reload": { "icon": "󰑓", "label": "Reload", "action": "zent reload" },
+    "zentos.update": { "icon": "", "label": "Update", "action": "foot -e zent update" },
+    "zentos.doctor": { "icon": "󰓙", "label": "Doctor", "action": "foot -e zent doctor" },
+    "zentos.edit": { "icon": "", "label": "Edit Config", "action": "zent edit" },
+
+    "help": { "icon": "󰋖", "label": "Help" },
+    "help.keybinds": { "icon": "", "label": "Keybindings List", "action": "foot -e zent keybinds list" },
+    "help.version": { "icon": "", "label": "Version", "action": "foot -e zent version" },
+
+    "system": { "icon": "", "label": "System" },
+    "system.lock": { "icon": "", "label": "Lock", "action": "zent lock" },
+    "system.logout": { "icon": "󰍃", "label": "Logout", "action": "hyprctl dispatch exit" },
+    "system.reboot": { "icon": "󰜉", "label": "Reboot", "action": "systemctl reboot" },
+    "system.shutdown": { "icon": "󰐥", "label": "Shutdown", "action": "systemctl poweroff" }
+  }
+}

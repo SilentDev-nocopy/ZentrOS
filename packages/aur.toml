@@ -1,0 +1,23 @@
+# ZentrOS AUR packages
+# Install via paru (preferred) or another AUR helper.
+
+[groups.apps]
+packages = [
+  "visual-studio-code-bin",
+  "brave-bin",
+  "librewolf-bin"
+]
+
+[groups.themes]
+packages = [
+  "yaru-icon-theme"
+]
+
+[groups.helpers]
+packages = [
+  "paru-bin"
+]
+
+# Notes:
+# - brave/librewolf package names may vary by preference (bin/repo). Adjust as needed.
+# - zentos-menu will be distributed separately (binary) or added here when packaged.

@@ -1,0 +1,14 @@
+# ZentrOS greetd config template (MVP: autologin + Hyprland)
+# Install to /etc/greetd/config.toml (zent install will handle this later).
+
+[terminal]
+vt = 1
+
+[default_session]
+command = "agreety --cmd Hyprland"
+user = "greeter"
+
+# MVP autologin option (use with caution; set correct username during install):
+# [initial_session]
+# command = "Hyprland"
+# user = "YOUR_USERNAME"

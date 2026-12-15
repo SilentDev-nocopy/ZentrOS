@@ -1,0 +1,62 @@
+/* ZentrOS Waybar style (Nord) */
+* {
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 13px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: rgba(46, 52, 64, 0.92);
+  color: #d8dee9;
+  border: 1px solid rgba(136, 192, 208, 0.35);
+  border-radius: 10px;
+}
+
+#workspaces,
+#window,
+#clock,
+#pulseaudio,
+#network,
+#bluetooth,
+#battery,
+#tray {
+  padding: 0 10px;
+  margin: 4px 2px;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  color: #d8dee9;
+  border-radius: 8px;
+  background: transparent;
+}
+
+#workspaces button.active {
+  background: #88c0d0;
+  color: #2e3440;
+}
+
+#workspaces button:hover {
+  background: rgba(136, 192, 208, 0.25);
+}
+
+#clock {
+  color: #eceff4;
+  font-weight: 600;
+}
+
+#pulseaudio.muted {
+  color: #81a1c1;
+}
+
+#battery.warning {
+  color: #ebcb8b;
+}
+
+#battery.critical {
+  color: #bf616a;
+}
+
+#network.disconnected {
+  color: #bf616a;
+}

@@ -1,0 +1,56 @@
+# ZentrOS pacman packages (official repos)
+# Format: simple categorized lists for `zent packages install`.
+
+[groups.core]
+packages = [
+  "hyprland",
+  "waybar",
+  "foot",
+  "fuzzel",
+  "nautilus",
+  "hyprlock",
+  "hypridle",
+  "hyprpaper",
+  "xdg-desktop-portal-hyprland",
+  "xdg-desktop-portal-gtk",
+  "polkit",
+  "hyprpolkitagent",
+  "pipewire",
+  "wireplumber",
+  "pipewire-pulse",
+  "pipewire-alsa",
+  "networkmanager",
+  "bluez",
+  "bluez-utils",
+  "wl-clipboard",
+  "grim",
+  "slurp",
+  "brightnessctl",
+  "playerctl",
+  "git",
+  "base-devel",
+  "bash"
+]
+
+[groups.fonts]
+packages = [
+  "ttf-jetbrains-mono-nerd",
+  "noto-fonts",
+  "noto-fonts-emoji"
+]
+
+[groups.apps]
+packages = [
+  "pavucontrol",
+  "blueman",
+  "nm-connection-editor"
+]
+
+[groups.login]
+packages = [
+  "greetd"
+]
+
+# Notes:
+# - Some packages may be named differently depending on Arch repos; verify during install.
+# - No Apple/Mac-specific packages.
