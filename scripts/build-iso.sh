@@ -55,6 +55,10 @@ echo "  profile: $PROFILE_DIR"
 echo "  work:    $WORK_DIR"
 echo "  out:     $OUT_DIR"
 
-sudo mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$TMP_PROFILE"
+if [[ ${EUID:-$(id -u)} -eq 0 ]]; then
+  mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$TMP_PROFILE"
+else
+  sudo mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$TMP_PROFILE"
+fi
 
 echo "[zentos-iso] Done. Output in: $OUT_DIR"

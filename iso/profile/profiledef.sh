@@ -7,10 +7,8 @@ iso_publisher="ZentrOS"
 iso_application="ZentrOS Live/Install ISO (MVP)"
 iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
 install_dir="zentos"
-buildmodes=('iso')
-# UEFI-only MVP (systemd-boot). Adjust bootmodes if your archiso version expects different names.
-bootmodes=('uefi.systemd-boot.esp' 'uefi.systemd-boot.eltorito')
-arch="x86_64"
+# UEFI-only MVP (systemd-boot). Compatible with archiso 92+ profile format.
+bootmodes=('uefi.systemd-boot')
 pacman_conf="pacman.conf"
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=('-comp' 'xz' '-Xbcj' 'x86' '-b' '1M' '-Xdict-size' '1M')
