@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo
+echo "=============================="
+echo " ZentrOS Live (MVP)"
+echo "=============================="
+echo
+echo "This ISO is UEFI + systemd-boot + ext4 target (MVP)."
+echo "Install Arch base manually first (or use your preferred flow), then run ZentrOS setup."
+echo
+echo "ZentrOS repo (if bundled): /opt/zentos"
+echo "Quick start after base install / in live environment:"
+echo "  1) Connect network (nmcli / iwctl)"
+echo "  2) cd /opt/zentos (or clone the repo)"
+echo "  3) Run: ./bin/zent install"
+echo
+if [[ -d /opt/zentos ]]; then
+  read -r -p "Open ZentrOS setup now? (runs /opt/zentos/bin/zent install) [y/N] " ans || true
+  if [[ "${ans:-}" == "y" || "${ans:-}" == "Y" ]]; then
+    cd /opt/zentos
+    exec ./bin/zent install
+  fi
+fi
+
+exec bash

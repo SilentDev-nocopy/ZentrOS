@@ -1,11 +1,23 @@
-# ZentrOS ISO profile (MVP plan)
+# ZentrOS ISO profile (MVP)
 
-Target (MVP): **UEFI + systemd-boot + ext4 only**.
+Target: **UEFI + systemd-boot + ext4** (no BIOS/legacy, no btrfs in MVP).
 
-Planned archiso-based profile contents:
-- live boot (UEFI)
-- network tools + git
-- ZentrOS repo bundled (e.g. `/opt/zentos`)
-- first-boot/terminal prompt to run `zent install`
+This is a minimal `archiso` profile skeleton.
 
-This directory will hold the actual archiso profile in a later step.
+## Build (on Arch)
+
+```bash
+sudo pacman -S --needed archiso
+sudo mkarchiso -v -w /tmp/zentos-iso-work -o ./out ./iso/profile
+```
+
+## What the live ISO does (MVP)
+- Boots UEFI via systemd-boot
+- Autologins to root on tty1
+- Shows a welcome prompt (`/usr/local/bin/zentos-live-welcome`)
+- Offers to run `/opt/zentos/bin/zent install` if the repo is bundled at `/opt/zentos`
+
+## Notes / next
+- Bundle the ZentrOS repo into the image at `/opt/zentos` (airootfs or build step)
+- Add proper archiso boot entries/hooks as needed for your archiso version
+- Guided installer is a later version
